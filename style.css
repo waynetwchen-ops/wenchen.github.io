@@ -43,3 +43,25 @@
 .studio-case .lviv-cover img{width:340%;left:-120%;top:0;bottom:auto;transform:translateY(-11.8%)}
 /* Index thumbnail: masterplan from Board 1, excluding the surrounding text. */
 .project-card .thumb-lviv img{width:145%;left:-38%;top:0;transform:translateY(-13.4%)}
+
+/* Quiet, offline schematic atlas drawn from Natural Earth geographic data. */
+.atlas-layout{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
+#geo-plot.atlas-diagram,.atlas-diagram{aspect-ratio:2;min-height:0;position:relative;margin:5px 0 12px;border:1px solid var(--line);background:#f0efea;isolation:isolate}
+.atlas-basemap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.atlas-basemap path{fill:#d9dad3;stroke:#f0efea;stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.atlas-basemap .focus-land{fill:#c9ccc2;stroke:#979e91;stroke-width:.8}
+.atlas-insets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:17px}
+.inset-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:550}
+.inset-heading .meta{padding:0;font-size:11px;white-space:nowrap;font-weight:400}
+.atlas-inset-map.atlas-diagram{aspect-ratio:500/260;margin:5px 0 0}
+.atlas-plot .atlas-map-note{padding-top:8px;max-width:70ch;line-height:1.55}
+.atlas-diagram .atlas-pin{width:24px;height:24px;background:transparent;border:0;box-shadow:none;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center}
+.atlas-diagram .atlas-pin::before{content:"";width:11px;height:11px;border:2px solid #f7f6f1;border-radius:50%;background:var(--red);box-shadow:0 0 0 1px var(--red);transition:transform .15s}
+.atlas-diagram .atlas-pin.cluster-pin::before{width:15px;height:15px}
+.atlas-diagram .atlas-pin.active,.atlas-diagram .atlas-pin:hover,.atlas-diagram .atlas-pin:focus-visible{background:transparent;transform:translate(-50%,-50%);z-index:6}
+.atlas-diagram .atlas-pin.active::before,.atlas-diagram .atlas-pin:hover::before,.atlas-diagram .atlas-pin:focus-visible::before{background:var(--ink);box-shadow:0 0 0 1px var(--ink);transform:scale(1.12)}
+.atlas-diagram .pin-label{display:block;position:absolute;white-space:nowrap;background:#f6f5f0e6;padding:2px 4px;font-size:clamp(10px,1vw,12px);font-weight:400;line-height:1.25;transform:translate(0,0);transform-origin:initial}
+.atlas-diagram .pin-label.label-left{transform:translateX(-100%)}
+.atlas-diagram .atlas-pin.active .pin-label,.atlas-diagram .atlas-pin:hover .pin-label,.atlas-diagram .atlas-pin:focus-visible .pin-label{background:#f6f5f0;color:var(--ink);font-weight:600}
+@media(max-width:1000px){.atlas-layout{grid-template-columns:1fr}.atlas-plot{max-width:850px}.atlas-diagram .pin-label{font-size:12px}}
+@media(max-width:680px){.atlas-insets{grid-template-columns:1fr;gap:14px}.atlas-diagram .pin-label{font-size:11px}.atlas-overview .pin-label{display:none}.atlas-overview .atlas-pin.active .pin-label,.atlas-overview .atlas-pin:hover .pin-label,.atlas-overview .atlas-pin:focus-visible .pin-label{display:block}.inset-heading .meta{font-size:11px}}

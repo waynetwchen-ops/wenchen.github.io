@@ -28,7 +28,7 @@ const routeFor=p=>p.gallery?'#'+p.id:'#project/'+p.id;
 const labelLocation=p=>p.city?[p.city,p.country].join(', '):p.country;
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
 let filter='all',view='grid';
-function renderIndex(){const root=document.querySelector('#project-index');root.replaceChildren();root.classList.toggle('list',view==='list');const visible=projects.filter(p=>filter==='all'||p.category===filter);document.querySelector('#work-count').textContent=visible.length+' '+(visible.length===1?'entry':'entries');visible.forEach(p=>{const a=node('a','project-card'+(p.image?' has-art':''));a.href=routeFor(p);if(p.image){const thumb=node('div','project-thumb crop thumb-'+p.gallery);const img=node('img');img.src=assets(p.image,p.gallery);img.alt=galleries[p.gallery][p.image-1];img.loading='lazy';thumb.append(img);a.append(thumb)}a.append(node('div','meta',p.year+' / '+labelLocation(p)),node('h3','',p.name),node('p','',p.description));const end=node('div','project-end');end.append(node('span','',p.type),node('span','credit',p.credit));a.append(end);root.append(a)})}
+function renderIndex(){const root=document.querySelector('#project-index');root.replaceChildren();root.classList.toggle('list',view==='list');const visible=projects.filter(p=>filter==='all'||p.category===filter);document.querySelector('#work-count').textContent=visible.length+' '+(visible.length===1?'entry':'entries');visible.forEach(p=>{const a=node('a','project-card'+(p.image?' has-art':''));a.href=routeFor(p);if(p.image){const thumb=node('div','project-thumb crop thumb-'+p.gallery);const img=node('img');img.src=assets(p.image,p.gallery);img.alt=galleries[p.gallery][p.image-1];img.loading='lazy';thumb.append(img);a.append(thumb)}a.append(node('div','meta',p.type),node('h3','',p.name),node('p','',p.description));const end=node('div','project-end');end.append(node('span','',p.year+' / '+labelLocation(p)),node('span','credit',p.credit));a.append(end);root.append(a)})}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderIndex()}));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderIndex()}));
 document.querySelectorAll('[data-plates]').forEach(box=>{const gallery=box.dataset.gallery||'athens';const captions=galleries[gallery];box.dataset.plates.split(',').map(Number).forEach(i=>{const f=node('figure','plate'),b=node('button','zoom');b.dataset.image=i;b.dataset.gallery=gallery;b.setAttribute('aria-label','Open '+captions[i-1]);const im=node('img');im.src=assets(i,gallery);im.alt=captions[i-1];im.loading='lazy';im.width=2048;im.height=1448;b.append(im);const cap=node('figcaption');cap.append(node('span','',captions[i-1]),node('span','',String(i).padStart(2,'0')+' / '+captions.length));f.append(b,cap);box.append(f)})});
@@ -45,10 +45,67 @@ const cityData=[
 {city:'Seoul',lat:37.56,lon:126.98,dx:8,dy:-15},
 {city:'Bangkok',lat:13.76,lon:100.50,dx:10,dy:9}
 ];
+const atlasRegions={
+  Switzerland:{cities:['Zürich','Solothurn','Glarus','Klausenpass'],country:'Switzerland',lat:47.1,lon:8.4,dx:-10,dy:-23,side:'left'},
+  Taiwan:{cities:['Banqiao','Kinmen'],country:'Taiwan',lat:24.7,lon:120.2,dx:-12,dy:13,side:'left'}
+};
+const atlasBounds={overview:[-16,-10,145,70],swiss:[5.6,45.55,10.75,48.15],taiwan:[116.8,21.9,123.1,26.8]};
 let cityFilter='';
-function renderAtlas(){const root=document.querySelector('#atlas-result');root.replaceChildren();root.append(node('h2','atlas-result-heading',cityFilter||'All locations'));const selected=projects.filter(p=>!cityFilter||p.city===cityFilter);for(const p of selected){const a=node('a','atlas-project');a.href=routeFor(p);a.append(node('strong','',p.name),node('span','meta',p.year+' / '+labelLocation(p)+' / '+p.type));root.append(a)}document.querySelectorAll('[data-city]').forEach(b=>{const active=b.dataset.city===cityFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+function renderAtlas(){
+  const root=document.querySelector('#atlas-result');
+  root.replaceChildren();
+  root.append(node('h2','atlas-result-heading',cityFilter||'All locations'));
+  const region=atlasRegions[cityFilter];
+  const selected=projects.filter(p=>!cityFilter||(region?p.country===region.country:p.city===cityFilter));
+  for(const p of selected){
+    const a=node('a','atlas-project');a.href=routeFor(p);
+    a.append(node('strong','',p.name),node('span','meta',p.year+' / '+labelLocation(p)+' / '+p.type));
+    root.append(a);
+  }
+  document.querySelectorAll('[data-city]').forEach(b=>{
+    const active=b.dataset.city===cityFilter;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  document.querySelectorAll('[data-region]').forEach(b=>{
+    const region=atlasRegions[b.dataset.region];
+    const active=b.dataset.region===cityFilter||region.cities.includes(cityFilter);
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+}
 function setCity(city){cityFilter=city;renderAtlas()}
-for(const c of cityData){const b=node('button','pin'+(c.regional?' regional-pin':''));b.dataset.city=c.city;b.style.left=c.lon/150*100+'%';b.style.top=(65-c.lat)/100*100+'%';b.setAttribute('aria-label',c.city);b.title=c.city;const label=node('span','pin-label',c.city);label.style.left=c.dx+'px';label.style.top=c.dy+'px';b.append(label);b.onclick=()=>setCity(c.city);document.querySelector('#geo-plot').append(b);const list=node('button','',c.city);list.dataset.city=c.city;list.onclick=()=>setCity(c.city);document.querySelector('#city-list').append(list)}
+function addMapPin(plotId,bounds,c,options={}){
+  const [west,south,east,north]=bounds;
+  const b=node('button','pin atlas-pin'+(options.region?' cluster-pin':''));
+  if(options.region)b.dataset.region=c.city;else b.dataset.city=c.city;
+  b.style.left=(c.lon-west)/(east-west)*100+'%';
+  b.style.top=(north-c.lat)/(north-south)*100+'%';
+  b.setAttribute('aria-label','View projects in '+c.city);
+  b.title=c.city;
+  const label=node('span','pin-label'+(options.side==='left'?' label-left':''),options.label||c.city);
+  label.style.left='calc(50% + '+(options.dx??12)+'px)';
+  label.style.top='calc(50% + '+(options.dy??-12)+'px)';
+  b.append(label);
+  b.onclick=()=>setCity(c.city);
+  document.getElementById(plotId).append(b);
+}
+for(const [name,r] of Object.entries(atlasRegions)){
+  addMapPin('geo-plot',atlasBounds.overview,{...r,city:name},{region:true,side:r.side,dx:r.dx,dy:r.dy,label:name});
+}
+const pinLabels={
+  Athens:{dx:12,dy:3},Lviv:{dx:12,dy:-15},Seoul:{dx:12,dy:-17},Bangkok:{dx:-12,dy:6,side:'left'},
+  'Zürich':{dx:-3,dy:-26,side:'left'},Solothurn:{dx:-11,dy:-7,side:'left'},
+  Glarus:{dx:10,dy:-12},Klausenpass:{dx:-5,dy:9,side:'left'},
+  Banqiao:{dx:10,dy:-22},Kinmen:{dx:-11,dy:8,side:'left'}
+};
+for(const c of cityData){
+  const plot=atlasRegions.Switzerland.cities.includes(c.city)?'swiss':atlasRegions.Taiwan.cities.includes(c.city)?'taiwan':'overview';
+  const id=plot==='overview'?'geo-plot':'geo-'+plot;
+  addMapPin(id,atlasBounds[plot],c,pinLabels[c.city]);
+  const list=node('button','',c.city);list.dataset.city=c.city;list.onclick=()=>setCity(c.city);
+  document.querySelector('#city-list').append(list);
+}
 document.querySelector('#atlas-reset').onclick=()=>setCity('');
 function renderPractice(id){const p=projects.find(x=>x.id===id&&x.id!=='athens');if(!p){location.hash='#work';return false}const root=document.querySelector('#practice-detail');root.replaceChildren();const head=node('div','practice-heading');head.append(node('div','eyebrow',p.type.toUpperCase()+' / '+p.year),node('h1','',p.name),node('p','project-subtitle',labelLocation(p)));const body=node('div','practice-text'),left=node('div'),right=node('div');left.append(node('div','meta','AFFILIATION'),node('h3','',p.credit),node('p','meta',p.category==='academic'?'ACADEMIC WORKSHOP':'PROFESSIONAL TEAM PROJECT'));right.append(node('h2','',p.description),node('div','meta','PERSONAL CONTRIBUTION'),node('p','',p.role),node('p','note',p.category==='academic'?'Project materials are not included in this edition.':'This is a credited professional team project. Drawings and photographs are not included in this edition.'));const back=node('a','text-link','Return to project index');back.href='#work';right.append(back);body.append(left,right);root.append(head,body);return true}
 const pageNames={home:'Landscape & Territorial Research',work:'Project index',atlas:'Project atlas',research:'Research lab',about:'About / CV',athens:'Metaiximio — Athens Hidden Water',project:'Project',lviv:'Lviv North — The Emerald Network','eth-hws':'ETH HWS — colloquium',hydro:'Hydro Co-Living',alpine:'Alpine Garden — Dynamic Hydrological Landscape',children:'Topography of Playground: Future Children Museum',kinmen:'Island Vista: Kinmen Art Gallery'};
